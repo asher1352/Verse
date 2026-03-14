@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Verse">
+<title>Verse</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#08080f;--bg2:#0f0f1a;--bg3:#171726;--bg4:#1e1e30;--border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.13);--text:#e4e0f0;--text2:#8880a8;--text3:#4a4668;--accent:#b06bfc;--accent2:#7c84f8;--gold:#f0a030;--red:#f07070;--green:#40d0a0;--pink:#f06090;}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;overflow-x:hidden}
+#app{display:flex;min-height:100vh;max-width:1200px;margin:0 auto}
+#sidebar{width:240px;min-width:240px;padding:20px 12px;border-right:0.5px solid var(--border);display:flex;flex-direction:column;gap:2px;position:sticky;top:0;height:100vh;overflow-y:auto}
+.logo{font-family:'Playfair Display',serif;font-size:24px;color:var(--accent);padding:8px 12px 16px;letter-spacing:-0.5px;font-style:italic}
+.nav-btn{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;border:none;background:none;color:var(--text2);cursor:pointer;font-size:13.5px;font-family:'DM Sans',sans-serif;transition:all 0.15s;width:100%;text-align:left}
+.nav-btn:hover{background:var(--bg3);color:var(--text)}
+.nav-btn.active{background:var(--bg3);color:var(--accent)}
+.nav-icon{font-size:16px;width:20px;text-align:center}
+.sidebar-section{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1.5px;padding:10px 12px 4px}
+.world-pill{display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:10px;cursor:pointer;transition:all 0.15s;font-size:13px;color:var(--text2)}
+.world-pill:hover{background:var(--bg3);color:var(--text)}
+.world-pill.active{color:var(--accent);background:var(--bg3)}
+.world-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.sdivider{height:0.5px;background:var(--border);margin:8px 12px}
+.notif-badge{background:var(--accent);color:white;font-size:10px;padding:1px 6px;border-radius:8px;margin-left:auto}
+#main{flex:1;min-width:0;border-right:0.5px solid var(--border)}
+.feed-header{padding:14px 20px;border-bottom:0.5px solid var(--border);display:flex;align-items:center;gap:10px;position:sticky;top:0;background:rgba(8,8,15,0.9);backdrop-filter:blur(16px);z-index:10}
+.feed-header-title{font-family:'Playfair Display',serif;font-size:19px}
+.world-mood{font-size:12px;color:var(--text3);margin-left:auto;font-style:italic}
+.compose-box{padding:14px 18px;border-bottom:0.5px solid var(--border);display:flex;gap:12px}
+.c-avatar{width:38px;height:38px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:500;overflow:hidden;object-fit:cover}
+.compose-right{flex:1}
+.compose-input{width:100%;background:none;border:none;outline:none;color:var(--text);font-size:15px;font-family:'DM Sans',sans-serif;resize:none;min-height:56px;line-height:1.5}
+.compose-input::placeholder{color:var(--text3)}
+.compose-footer{display:flex;align-items:center;justify-content:space-between;padding-top:8px;border-top:0.5px solid var(--border);margin-top:6px}
+.compose-world-tag{font-size:12px;color:var(--accent2)}
+.post-btn{background:var(--accent);color:white;border:none;padding:7px 18px;border-radius:18px;font-size:13px;cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:500;transition:opacity 0.15s}
+.post-btn:hover{opacity:0.85}
+.trending-bar{padding:8px 18px;border-bottom:0.5px solid var(--border);display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+.trending-bar::-webkit-scrollbar{display:none}
+.trend-pill{background:var(--bg3);color:var(--accent2);font-size:12px;padding:4px 10px;border-radius:12px;white-space:nowrap;cursor:pointer;border:0.5px solid var(--border);transition:all 0.15s;flex-shrink:0}
+.trend-pill:hover{background:var(--bg4);color:var(--accent)}
+.trend-pill.hot{color:var(--gold);border-color:rgba(240,160,48,0.3)}
+.post{padding:14px 18px;border-bottom:0.5px solid var(--border);display:flex;gap:11px;transition:background 0.1s;animation:fadeIn 0.3s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.post:hover{background:rgba(255,255,255,0.02)}
+.p-avatar{width:40px;height:40px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:500;overflow:hidden;background:var(--bg3)}
+.p-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.p-right{flex:1;min-width:0}
+.p-header{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:3px}
+.p-name{font-weight:500;font-size:13.5px}
+.p-handle{color:var(--text3);font-size:12px}
+.verified{color:var(--accent);font-size:13px}
+.p-time{color:var(--text3);font-size:11px;margin-left:auto}
+.p-body{font-size:14.5px;line-height:1.6;color:var(--text);margin-bottom:8px;word-break:break-word}
+.p-mention{color:var(--accent2)}
+.p-actions{display:flex;gap:16px}
+.p-action{display:flex;align-items:center;gap:4px;color:var(--text3);font-size:12px;cursor:pointer;border:none;background:none;font-family:'DM Sans',sans-serif;transition:color 0.15s;padding:0}
+.p-action:hover{color:var(--accent)}
+.p-action.liked{color:var(--red)}
+.p-action.reposted{color:var(--green)}
+.ai-badge{font-size:10px;padding:1px 5px;border-radius:4px;background:rgba(176,107,252,0.15);color:var(--accent)}
+.npc-badge{font-size:10px;padding:1px 5px;border-radius:4px;background:rgba(124,132,248,0.12);color:var(--accent2)}
+.viral-tag{font-size:10px;padding:1px 6px;border-radius:4px;background:rgba(240,160,48,0.15);color:var(--gold);margin-left:4px}
+.spicy-tag{font-size:10px;padding:1px 6px;border-radius:4px;background:rgba(240,96,144,0.15);color:var(--pink);margin-left:4px}
+.event-post{background:linear-gradient(135deg,rgba(176,107,252,0.08),rgba(124,132,248,0.08));border:0.5px solid rgba(176,107,252,0.2);border-radius:10px;padding:12px;margin:8px 18px;animation:fadeIn 0.5s ease}
+.event-title{font-family:'Playfair Display',serif;font-size:15px;color:var(--accent);margin-bottom:4px}
+.event-body{font-size:13px;color:var(--text2);line-height:1.5}
+.mood-indicator{font-size:11px;color:var(--text3);font-style:italic;margin-top:4px}
+.pinned-tag{font-size:10px;color:var(--gold);margin-right:4px}
+.voice-note{background:var(--bg3);border-radius:8px;padding:6px 10px;font-size:12px;color:var(--text2);font-style:italic;margin-bottom:6px;border-left:2px solid var(--accent)}
+#right-panel{width:290px;min-width:290px;padding:16px 14px;display:flex;flex-direction:column;gap:14px;overflow-y:auto;height:100vh;position:sticky;top:0}
+.panel-card{background:var(--bg2);border-radius:14px;padding:14px;border:0.5px solid var(--border)}
+.panel-title{font-family:'Playfair Display',serif;font-size:15px;margin-bottom:10px;color:var(--text)}
+.char-row{display:flex;align-items:center;gap:9px;padding:6px 8px;border-radius:8px;cursor:pointer;transition:background 0.1s}
+.char-row:hover{background:var(--bg3)}
+.char-mini-av{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:500;flex-shrink:0;position:relative;overflow:hidden}
+.char-mini-av img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.mood-dot{position:absolute;bottom:0;right:0;width:9px;height:9px;border-radius:50%;border:1.5px solid var(--bg2)}
+.char-mini-info{flex:1;min-width:0}
+.char-mini-name{font-size:13px;font-weight:500}
+.char-mini-mood{font-size:11px;color:var(--text3);font-style:italic;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rel-bar{height:3px;background:var(--bg4);border-radius:2px;margin-top:3px;overflow:hidden}
+.rel-fill{height:100%;border-radius:2px;transition:width 0.5s ease}
+.dm-quick-btn{font-size:11px;padding:3px 8px;border-radius:8px;border:0.5px solid var(--border2);background:none;color:var(--text2);cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.15s;flex-shrink:0}
+.dm-quick-btn:hover{background:var(--accent);border-color:var(--accent);color:white}
+.trend-item{display:flex;align-items:center;gap:8px;padding:5px 0;font-size:12px;color:var(--text2);cursor:pointer}
+.trend-item:hover{color:var(--text)}
+.trend-rank{color:var(--text3);width:16px;font-size:11px}
+.trend-name{flex:1;color:var(--accent2)}
+.trend-count{color:var(--text3);font-size:11px}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.75);display:flex;align-items:center;justify-content:center;z-index:100;padding:20px}
+.modal{background:var(--bg2);border-radius:18px;border:0.5px solid var(--border2);padding:22px;width:100%;max-width:520px;max-height:85vh;overflow-y:auto}
+.modal-title{font-family:'Playfair Display',serif;font-size:20px;margin-bottom:18px}
+.modal-close{float:right;background:none;border:none;color:var(--text2);cursor:pointer;font-size:18px;line-height:1;margin-top:-4px}
+.form-group{margin-bottom:14px}
+.form-label{font-size:12px;color:var(--text2);margin-bottom:5px;display:block;text-transform:uppercase;letter-spacing:0.5px}
+.form-input{width:100%;background:var(--bg3);border:0.5px solid var(--border);border-radius:8px;padding:9px 12px;color:var(--text);font-size:14px;font-family:'DM Sans',sans-serif;outline:none;transition:border-color 0.15s}
+.form-input:focus{border-color:var(--accent)}
+.form-textarea{min-height:80px;resize:vertical}
+.form-select{appearance:none;cursor:pointer}
+.avatar-preview-row{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.avatar-preview{width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:500;overflow:hidden;border:2px solid var(--border2);flex-shrink:0}
+.avatar-preview img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.avatar-preview-info{font-size:12px;color:var(--text3);line-height:1.6}
+.color-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:5px}
+.color-swatch{width:28px;height:28px;border-radius:50%;cursor:pointer;transition:transform 0.1s;border:2px solid transparent}
+.color-swatch:hover{transform:scale(1.15)}
+.color-swatch.selected{border-color:white}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
+.btn-primary{background:var(--accent);color:white;border:none;padding:9px 20px;border-radius:10px;cursor:pointer;font-size:13.5px;font-family:'DM Sans',sans-serif;font-weight:500}
+.btn-secondary{background:var(--bg3);color:var(--text2);border:0.5px solid var(--border);padding:9px 20px;border-radius:10px;cursor:pointer;font-size:13.5px;font-family:'DM Sans',sans-serif}
+.btn-danger{background:rgba(240,112,112,0.15);color:var(--red);border:0.5px solid rgba(240,112,112,0.3);padding:9px 20px;border-radius:10px;cursor:pointer;font-size:13.5px;font-family:'DM Sans',sans-serif}
+.tabs{display:flex;border-bottom:0.5px solid var(--border);margin-bottom:16px}
+.tab{padding:8px 16px;font-size:13px;cursor:pointer;color:var(--text2);border-bottom:2px solid transparent;transition:all 0.15s}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0}
+.toggle-label{font-size:14px;color:var(--text)}
+.toggle-sub{font-size:12px;color:var(--text3);margin-top:2px}
+.toggle{position:relative;width:44px;height:24px;flex-shrink:0}
+.toggle input{opacity:0;width:0;height:0}
+.toggle-slider{position:absolute;inset:0;background:var(--bg4);border-radius:12px;cursor:pointer;transition:0.2s;border:0.5px solid var(--border2)}
+.toggle-slider:before{content:'';position:absolute;width:18px;height:18px;left:3px;top:2px;background:var(--text2);border-radius:50%;transition:0.2s}
+.toggle input:checked+.toggle-slider{background:var(--accent)}
+.toggle input:checked+.toggle-slider:before{transform:translateX(20px);background:white}
+.nsfw-banner{background:linear-gradient(135deg,rgba(240,96,144,0.1),rgba(176,107,252,0.1));border:0.5px solid rgba(240,96,144,0.3);border-radius:8px;padding:8px 12px;margin:8px 18px 0;font-size:12px;color:var(--pink);display:none}
+#dm-panel{position:fixed;right:20px;bottom:0;width:320px;background:var(--bg2);border:0.5px solid var(--border2);border-radius:14px 14px 0 0;z-index:50;display:flex;flex-direction:column;box-shadow:0 -8px 40px rgba(0,0,0,0.5);transition:transform 0.2s}
+#dm-panel.collapsed{transform:translateY(calc(100% - 52px))}
+.dm-header{padding:12px 14px;border-bottom:0.5px solid var(--border);display:flex;align-items:center;gap:9px;cursor:pointer}
+.dm-char-av{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500;flex-shrink:0;overflow:hidden}
+.dm-char-av img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.dm-title{font-weight:500;font-size:13.5px;flex:1}
+.dm-mood-text{font-size:11px;color:var(--text3);font-style:italic}
+.dm-close-btn{background:none;border:none;color:var(--text2);cursor:pointer;font-size:16px;padding:0 4px}
+.dm-messages{flex:1;padding:10px 12px;overflow-y:auto;display:flex;flex-direction:column;gap:7px;max-height:280px;min-height:100px}
+.dm-msg{max-width:82%;padding:8px 12px;border-radius:12px;font-size:13px;line-height:1.5;animation:fadeIn 0.2s ease}
+.dm-msg.them{background:var(--bg3);color:var(--text);align-self:flex-start;border-bottom-left-radius:3px}
+.dm-msg.me{background:var(--accent);color:white;align-self:flex-end;border-bottom-right-radius:3px}
+.dm-msg.loading{background:var(--bg3);color:var(--text3)}
+.dm-read{font-size:10px;color:var(--text3);font-style:italic;text-align:right;margin-top:-4px;padding-right:4px}
+.dm-input-row{padding:9px 12px;border-top:0.5px solid var(--border);display:flex;gap:7px;align-items:center}
+.dm-input{flex:1;background:var(--bg3);border:0.5px solid var(--border);border-radius:18px;padding:7px 13px;color:var(--text);font-size:13px;font-family:'DM Sans',sans-serif;outline:none}
+.dm-input:focus{border-color:var(--accent)}
+.dm-send{background:var(--accent);border:none;border-radius:50%;width:30px;height:30px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:white;font-size:15px;flex-shrink:0}
+.view{display:none}.view.active{display:block}
+.lore-box{background:var(--bg3);border-radius:10px;padding:14px;margin:14px 18px;border:0.5px solid var(--border)}
+.lore-title{font-size:12px;color:var(--accent2);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px}
+.lore-text{font-size:13px;color:var(--text2);line-height:1.6;white-space:pre-wrap}
+.empty-state{text-align:center;padding:50px 20px;color:var(--text3)}
+.empty-icon{font-size:36px;margin-bottom:10px}
+.empty-text{font-size:14px;line-height:1.6}
+.profile-big-av{width:72px;height:72px;border-radius:50%;border:3px solid var(--bg);display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:500;margin-left:14px;margin-bottom:8px;overflow:hidden}
+.profile-big-av img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+@media(max-width:900px){#right-panel{display:none}}
+@media(max-width:640px){#sidebar{width:54px;min-width:54px;padding:14px 6px}.nav-btn span:not(.nav-icon){display:none}.logo{font-size:18px;padding:6px}.world-pill span:not(.world-dot){display:none}#dm-panel{width:100%;right:0;border-radius:14px 14px 0 0}}
+</style>
+</head>
+<body>
+<div id="app">
+<div id="sidebar">
+  <div class="logo">Verse</div>
+  <button class="nav-btn active" onclick="showView('feed')" id="nav-feed"><span class="nav-icon">⌂</span><span>Feed</span></button>
+  <button class="nav-btn" onclick="showView('notifs')" id="nav-notifs"><span class="nav-icon">🔔</span><span>Notifications</span><span id="notif-badge" style="display:none" class="notif-badge">0</span></button>
+  <button class="nav-btn" onclick="showView('dms')" id="nav-dms"><span class="nav-icon">✉</span><span>Messages</span><span id="dm-notif-badge" style="display:none" class="notif-badge">!</span></button>
+  <button class="nav-btn" onclick="showView('profile')" id="nav-profile"><span class="nav-icon">◎</span><span>Profile</span></button>
+  <div class="sdivider"></div>
+  <div class="sidebar-section">Worlds</div>
+  <div id="worlds-list"></div>
+  <div style="margin-top:auto;padding-top:10px">
+    <div class="sdivider"></div>
+    <button class="nav-btn" onclick="showModal('world-modal')"><span class="nav-icon">＋</span><span>New World</span></button>
+    <button class="nav-btn" onclick="openCharModal(null)"><span class="nav-icon">✦</span><span>New Character</span></button>
+    <button class="nav-btn" onclick="showModal('settings-modal')"><span class="nav-icon">⚙</span><span>Settings</span></button>
+  </div>
+</div>
+
+<div id="main">
+  <div class="view active" id="view-feed">
+    <div class="feed-header">
+      <div class="feed-header-title" id="feed-title">All Worlds</div>
+      <div class="world-mood" id="world-mood-text"></div>
+    </div>
+    <div id="nsfw-active-banner" class="nsfw-banner">🔞 18+ mode active</div>
+    <div class="trending-bar" id="trending-bar"></div>
+    <div class="compose-box">
+      <div class="c-avatar" id="compose-avatar" style="background:#7c3aed;color:white">A</div>
+      <div class="compose-right">
+        <textarea class="compose-input" id="compose-text" placeholder="What's happening in your world..."></textarea>
+        <div class="compose-footer">
+          <span class="compose-world-tag" id="compose-world-tag"># all worlds</span>
+          <button class="post-btn" onclick="submitPost()">Post</button>
+        </div>
+      </div>
+    </div>
+    <div id="feed-posts"></div>
+  </div>
+  <div class="view" id="view-notifs">
+    <div class="feed-header"><div class="feed-header-title">Notifications</div></div>
+    <div id="notifs-list" style="padding:8px 0"></div>
+  </div>
+  <div class="view" id="view-dms">
+    <div class="feed-header"><div class="feed-header-title">Messages</div></div>
+    <div id="dm-list" style="padding:10px"></div>
+  </div>
+  <div class="view" id="view-profile">
+    <div class="feed-header"><div class="feed-header-title">Profile</div></div>
+    <div id="profile-content"></div>
+  </div>
+</div>
+
+<div id="right-panel">
+  <div class="panel-card">
+    <div class="panel-title">Characters</div>
+    <div id="char-list-panel"></div>
+    <button class="nav-btn" style="width:100%;margin-top:6px;font-size:13px" onclick="openCharModal(null)"><span class="nav-icon">＋</span><span>Add character</span></button>
+  </div>
+  <div class="panel-card">
+    <div class="panel-title">Trending</div>
+    <div id="trending-panel"></div>
+  </div>
+  <div class="panel-card" id="event-panel" style="display:none">
+    <div class="panel-title">World Event</div>
+    <div id="event-content"></div>
+  </div>
+</div>
+</div>
+
+<!-- SETTINGS MODAL -->
+<div class="modal-overlay" id="settings-modal" style="display:none">
+<div class="modal">
+  <button class="modal-close" onclick="hideModal('settings-modal')">✕</button>
+  <div class="modal-title">Settings</div>
+  <div style="font-family:'Playfair Display',serif;font-size:16px;margin-bottom:12px;color:var(--text2)">Your Profile</div>
+  <div class="form-group">
+    <label class="form-label">Profile picture URL</label>
+    <div class="avatar-preview-row">
+      <div class="avatar-preview" id="me-avatar-preview" style="background:#7c3aed;color:white">A</div>
+      <div class="avatar-preview-info">Paste a direct image link (.jpg .png .gif)<br>Leave empty to use colour + initials</div>
+    </div>
+    <input class="form-input" id="me-pic" placeholder="https://i.imgur.com/yourimage.jpg" oninput="previewAvatar('me-pic','me-avatar-preview',document.getElementById('me-emoji').value,document.getElementById('me-color-grid').dataset.selected||'#7c3aed')">
+  </div>
+  <div class="form-group"><label class="form-label">Display name</label><input class="form-input" id="me-name" placeholder="Your name"></div>
+  <div class="form-group"><label class="form-label">Handle</label><input class="form-input" id="me-handle" placeholder="@yourhandle"></div>
+  <div class="form-group"><label class="form-label">Bio</label><textarea class="form-input form-textarea" id="me-bio" placeholder="About you..."></textarea></div>
+  <div class="form-group"><label class="form-label">Fallback colour (shown if no image)</label><div class="color-grid" id="me-color-grid"></div></div>
+  <div class="form-group"><label class="form-label">Fallback initials or emoji</label><input class="form-input" id="me-emoji" placeholder="A" maxlength="4"></div>
+  <div class="sdivider" style="margin:16px 0"></div>
+  <div style="font-family:'Playfair Display',serif;font-size:16px;margin-bottom:12px;color:var(--text2)">Content</div>
+  <div class="toggle-row">
+    <div><div class="toggle-label">🔞 18+ Mode</div><div class="toggle-sub">Enables adult content across feed and DMs</div></div>
+    <label class="toggle"><input type="checkbox" id="nsfw-toggle" onchange="toggleNSFW(this.checked)"><span class="toggle-slider"></span></label>
+  </div>
+  <div id="nsfw-warning" style="display:none;font-size:12px;color:var(--pink);padding:8px 12px;background:rgba(240,96,144,0.08);border-radius:8px;margin-top:8px;border:0.5px solid rgba(240,96,144,0.2)">18+ mode enabled. Content may be explicit. All characters are adults.</div>
+  <div class="modal-actions">
+    <button class="btn-secondary" onclick="hideModal('settings-modal')">Cancel</button>
+    <button class="btn-primary" onclick="saveProfile()">Save</button>
+  </div>
+</div>
+</div>
+
+<!-- WORLD MODAL -->
+<div class="modal-overlay" id="world-modal" style="display:none">
+<div class="modal">
+  <button class="modal-close" onclick="hideModal('world-modal')">✕</button>
+  <div class="modal-title" id="world-modal-title">Create a World</div>
+  <input type="hidden" id="world-edit-id">
+  <div class="form-group"><label class="form-label">World name</label><input class="form-input" id="world-name" placeholder="e.g. Supernatural Detective Academy"></div>
+  <div class="form-group"><label class="form-label">Description & lore</label><textarea class="form-input form-textarea" id="world-desc" placeholder="Describe your world. Characters will reference this." style="min-height:120px"></textarea></div>
+  <div class="form-group"><label class="form-label">NPC types (comma separated)</label><input class="form-input" id="world-npc-types" placeholder="e.g. first year student, detective constable, academy ghost"></div>
+  <div class="form-group"><label class="form-label">Colour</label><div class="color-grid" id="world-color-grid"></div></div>
+  <div class="modal-actions">
+    <button class="btn-secondary" onclick="hideModal('world-modal')">Cancel</button>
+    <button class="btn-danger" id="world-delete-btn" style="display:none" onclick="deleteWorld()">Delete</button>
+    <button class="btn-primary" onclick="saveWorld()">Save World</button>
+  </div>
+</div>
+</div>
+
+<!-- CHARACTER MODAL -->
+<div class="modal-overlay" id="char-modal" style="display:none">
+<div class="modal">
+  <button class="modal-close" onclick="hideModal('char-modal')">✕</button>
+  <div class="modal-title" id="char-modal-title">Create a Character</div>
+  <input type="hidden" id="char-edit-id">
+  <div class="tabs">
+    <div class="tab active" onclick="switchCharTab('basic',this)">Basic</div>
+    <div class="tab" onclick="switchCharTab('personality',this)">Personality</div>
+    <div class="tab" onclick="switchCharTab('content',this)">Content</div>
+    <div class="tab" onclick="switchCharTab('appearance',this)">Appearance</div>
+  </div>
+  <div id="char-tab-basic">
+    <div class="form-group"><label class="form-label">Display name</label><input class="form-input" id="char-name" placeholder="e.g. Marcus Reid"></div>
+    <div class="form-group"><label class="form-label">Handle</label><input class="form-input" id="char-handle" placeholder="@MarcusReid12"></div>
+    <div class="form-group"><label class="form-label">World</label><select class="form-input form-select" id="char-world"></select></div>
+    <div class="form-group"><label class="form-label">Bio</label><input class="form-input" id="char-bio" placeholder="Short bio shown on their profile"></div>
+    <div class="form-group"><label class="form-label">Relationship to you</label>
+      <select class="form-input form-select" id="char-relationship">
+        <option>love interest</option><option>mentor</option><option>friend</option>
+        <option>rival</option><option>colleague</option><option>spirit guide</option><option>enemy</option>
+      </select>
+    </div>
+    <div class="form-group" style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="char-verified" style="width:16px;height:16px"><label class="form-label" style="margin:0">Verified account</label></div>
+  </div>
+  <div id="char-tab-personality" style="display:none">
+    <div class="form-group"><label class="form-label">Personality (be detailed)</label><textarea class="form-input form-textarea" id="char-personality" placeholder="How do they think, speak, feel? Quirks? How do they feel about your character?" style="min-height:140px"></textarea></div>
+    <div class="form-group"><label class="form-label">Posting style</label>
+      <select class="form-input form-select" id="char-posting-style">
+        <option value="dry and precise">Dry and precise</option>
+        <option value="warm and enthusiastic">Warm and enthusiastic</option>
+        <option value="chaotic and unpredictable">Chaotic and unpredictable</option>
+        <option value="formal and measured">Formal and measured</option>
+        <option value="sarcastic with hidden warmth">Sarcastic with hidden warmth</option>
+        <option value="mysterious and cryptic">Mysterious and cryptic</option>
+        <option value="playful and teasing">Playful and teasing</option>
+      </select>
+    </div>
+    <div class="form-group"><label class="form-label">Starting mood</label><input class="form-input" id="char-mood" placeholder="e.g. professionally irritated, quietly delighted"></div>
+  </div>
+  <div id="char-tab-content" style="display:none">
+    <div style="font-size:13px;color:var(--text2);margin-bottom:14px;line-height:1.6">These settings only apply when 18+ mode is enabled in Settings. All characters are adults.</div>
+    <div class="form-group"><label class="form-label">Spice level</label>
+      <select class="form-input form-select" id="char-spice">
+        <option value="tension">Slow burn tension only</option>
+        <option value="suggestive">Suggestive — flirty but not explicit</option>
+        <option value="explicit">Explicit — goes there when the moment is right</option>
+        <option value="unhinged">Unhinged chaos — no filter, maximum drama</option>
+      </select>
+    </div>
+    <div class="form-group"><label class="form-label">How they respond to your flirting</label>
+      <select class="form-input form-select" id="char-flirt-response">
+        <option value="flustered and denying">Flustered and denying</option>
+        <option value="matching energy">Matching energy</option>
+        <option value="escalating">Escalating — raises the stakes</option>
+        <option value="teasing back">Teasing back — keeps you guessing</option>
+        <option value="ignoring then cracking">Ignoring then suddenly cracking</option>
+      </select>
+    </div>
+  </div>
+  <div id="char-tab-appearance" style="display:none">
+    <div class="form-group">
+      <label class="form-label">Profile picture URL</label>
+      <div class="avatar-preview-row">
+        <div class="avatar-preview" id="char-avatar-preview" style="background:#b06bfc;color:white">?</div>
+        <div class="avatar-preview-info">Paste a direct image link (.jpg .png .gif)<br>Find images on Google, save to imgur.com free<br>Leave empty to use colour + initials</div>
+      </div>
+      <input class="form-input" id="char-pic" placeholder="https://i.imgur.com/yourimage.jpg" oninput="previewAvatar('char-pic','char-avatar-preview',document.getElementById('char-emoji').value||'?',S.selectedColors.char||'#b06bfc')">
+    </div>
+    <div class="form-group"><label class="form-label">Fallback colour (shown if no image)</label><div class="color-grid" id="char-color-grid"></div></div>
+    <div class="form-group"><label class="form-label">Fallback initials or emoji</label><input class="form-input" id="char-emoji" placeholder="MR or 🔍" maxlength="4" oninput="previewAvatar('char-pic','char-avatar-preview',this.value||'?',S.selectedColors.char||'#b06bfc')"></div>
+  </div>
+  <div class="modal-actions">
+    <button class="btn-secondary" onclick="hideModal('char-modal')">Cancel</button>
+    <button class="btn-danger" id="char-delete-btn" style="display:none" onclick="deleteCharacter()">Delete</button>
+    <button class="btn-primary" onclick="saveCharacter()">Save Character</button>
+  </div>
+</div>
+</div>
+
+<!-- DM PANEL -->
+<div id="dm-panel" style="display:none">
+  <div class="dm-header" onclick="toggleDMCollapse()">
+    <div class="dm-char-av" id="dm-avatar"></div>
+    <div><div class="dm-title" id="dm-char-name">Messages</div><div class="dm-mood-text" id="dm-char-mood"></div></div>
+    <button class="dm-close-btn" onclick="closeDM(event)">✕</button>
+  </div>
+  <div class="dm-messages" id="dm-messages"></div>
+  <div class="dm-input-row">
+    <input class="dm-input" id="dm-input" placeholder="Message..." onkeydown="if(event.key==='Enter')sendDM()">
+    <button class="dm-send" onclick="sendDM()">↑</button>
+  </div>
+</div>
+
+<script>
+const COLORS=['#b06bfc','#7c84f8','#40d0a0','#f0a030','#f07070','#60c0f8','#f06090','#a0d860','#e880f8','#f0c040','#50d8c8','#f08840'];
+const MOOD_COLORS={positive:'#40d0a0',negative:'#f07070',neutral:'#8880a8',excited:'#f0a030',suspicious:'#b06bfc'};
+const SPICE_LABELS={tension:'slow burn',suggestive:'suggestive',explicit:'explicit',unhinged:'🔥 unhinged'};
+
+let S={
+  me:{name:'Asher',handle:'@asher1352',bio:'',color:'#b06bfc',emoji:'A',pic:''},
+  worlds:[],characters:[],posts:[],dms:{},notifications:[],trending:[],
+  activeWorld:null,activeDMChar:null,dmCollapsed:false,
+  charMoods:{},charRelationship:{},
+  selectedColors:{world:COLORS[0],char:COLORS[0],me:'#b06bfc'},
+  editingCharId:null,pinnedPosts:[],nsfw:false
+};
+
+function save(){try{localStorage.setItem('verse_app',JSON.stringify(S))}catch(e){}}
+function load(){try{const d=localStorage.getItem('verse_app');if(d){const p=JSON.parse(d);S={...S,...p}}}catch(e){}}
+
+function makeAvatar(pic,color,emoji,size=38){
+  if(pic&&pic.trim()){
+    return`<img src="${pic}" style="width:${size}px;height:${size}px;border-radius:50%;object-fit:cover" onerror="this.style.display='none';this.nextSibling.style.display='flex'"><span style="display:none;width:${size}px;height:${size}px;border-radius:50%;background:${color};color:white;align-items:center;justify-content:center;font-size:${Math.round(size*0.38)}px;font-weight:500">${emoji||'?'}</span>`;
+  }
+  return`<span style="width:${size}px;height:${size}px;border-radius:50%;background:${color};color:white;display:flex;align-items:center;justify-content:center;font-size:${Math.round(size*0.38)}px;font-weight:500">${emoji||'?'}</span>`;
+}
+
+function previewAvatar(inputId,previewId,emoji,color){
+  const url=document.getElementById(inputId).value.trim();
+  const el=document.getElementById(previewId);
+  if(!el)return;
+  if(url){
+    el.innerHTML=`<img src="${url}" style="width:100%;height:100%;object-fit:cover;border-radius:50%" onerror="this.parentElement.innerHTML='<span style=font-size:20px;color:var(--red)>✕</span>'">`;
+  } else {
+    el.style.background=color;
+    el.innerHTML=`<span>${emoji||'?'}</span>`;
+  }
+}
+
+function toggleNSFW(on){
+  S.nsfw=on;
+  document.getElementById('nsfw-warning').style.display=on?'block':'none';
+  document.getElementById('nsfw-active-banner').style.display=on?'block':'none';
+  save();
+}
+
+function getSpiceContext(char){
+  if(!S.nsfw)return'Keep all content tasteful and non-explicit. Suggestive tension is fine but nothing explicit.';
+  const rel=S.charRelationship[char.id]||50;
+  const spice=char.spice||'tension';
+  const flirt=char.flirtResponse||'flustered and denying';
+  let relDesc='';
+  if(rel<30)relDesc='The relationship is too new — you are restrained and guarded.';
+  else if(rel<50)relDesc='Tension is building but you still hold back professionally.';
+  else if(rel<70)relDesc='The walls are coming down. You are more openly charged.';
+  else if(rel<85)relDesc='You are openly drawn to them. Little pretense left.';
+  else relDesc='You are completely undone by them. No walls left.';
+  const spiceInstructions={
+    tension:'Keep content charged and tense but not explicit. Loaded words, things unsaid.',
+    suggestive:'Be openly flirty and suggestive. Provocative but not graphically explicit.',
+    explicit:'You can be fully explicit when the relationship and context warrant it.',
+    unhinged:'No filter. Escalate everything. Maximum chaos and intensity.'
+  };
+  return`18+ content is enabled. ${relDesc} Spice level: ${spice}. ${spiceInstructions[spice]||''} Flirt response style: ${flirt}.`;
+}
+
+function detectSpicyContent(text){
+  const words=['kiss','touch','want you','need you','desire','body','bedroom','naked','skin','lips','pull you','against','between','underneath','heat','burn','ache','hunger','devour','destroy','ruin'];
+  const lower=text.toLowerCase();
+  return words.some(w=>lower.includes(w));
+}
+
+function showView(v){
+  document.querySelectorAll('.view').forEach(el=>el.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(el=>el.classList.remove('active'));
+  document.getElementById('view-'+v).classList.add('active');
+  document.getElementById('nav-'+v).classList.add('active');
+  if(v==='profile')renderProfile();
+  if(v==='dms')renderDMList();
+  if(v==='notifs'){renderNotifs();document.getElementById('notif-badge').style.display='none';}
+}
+
+function showModal(id){
+  if(id==='settings-modal'){
+    renderColorGrid('me-color-grid','me');
+    document.getElementById('me-name').value=S.me.name;
+    document.getElementById('me-handle').value=S.me.handle;
+    document.getElementById('me-bio').value=S.me.bio||'';
+    document.getElementById('me-emoji').value=S.me.emoji||'A';
+    document.getElementById('me-pic').value=S.me.pic||'';
+    document.getElementById('nsfw-toggle').checked=S.nsfw;
+    document.getElementById('nsfw-warning').style.display=S.nsfw?'block':'none';
+    S.selectedColors.me=S.me.color;
+    const prev=document.getElementById('me-avatar-preview');
+    if(S.me.pic){prev.innerHTML=`<img src="${S.me.pic}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`;}
+    else{prev.style.background=S.me.color;prev.innerHTML=`<span>${S.me.emoji||'A'}</span>`;}
+  }
+  if(id==='world-modal'){
+    renderColorGrid('world-color-grid','world');
+    document.getElementById('world-edit-id').value='';
+    document.getElementById('world-modal-title').textContent='Create a World';
+    document.getElementById('world-delete-btn').style.display='none';
+    ['world-name','world-desc','world-npc-types'].forEach(i=>document.getElementById(i).value='');
+  }
+  document.getElementById(id).style.display='flex';
+}
+
+function hideModal(id){document.getElementById(id).style.display='none';}
+
+function openCharModal(charId){
+  S.editingCharId=charId;
+  populateWorldSelect();
+  renderColorGrid('char-color-grid','char');
+  switchCharTab('basic',document.querySelector('#char-modal .tab'));
+  if(charId){
+    const c=S.characters.find(x=>x.id===charId);if(!c)return;
+    document.getElementById('char-modal-title').textContent='Edit Character';
+    document.getElementById('char-edit-id').value=charId;
+    document.getElementById('char-delete-btn').style.display='block';
+    document.getElementById('char-name').value=c.name;
+    document.getElementById('char-handle').value=c.handle;
+    document.getElementById('char-bio').value=c.bio||'';
+    document.getElementById('char-personality').value=c.personality||'';
+    document.getElementById('char-posting-style').value=c.postingStyle||'dry and precise';
+    document.getElementById('char-mood').value=S.charMoods[charId]||c.mood||'';
+    document.getElementById('char-emoji').value=c.emoji||'';
+    document.getElementById('char-pic').value=c.pic||'';
+    document.getElementById('char-verified').checked=c.verified||false;
+    document.getElementById('char-relationship').value=c.relationship||'love interest';
+    document.getElementById('char-spice').value=c.spice||'tension';
+    document.getElementById('char-flirt-response').value=c.flirtResponse||'flustered and denying';
+    const worldEl=document.getElementById('char-world');
+    if(c.worldId)worldEl.value=c.worldId;
+    S.selectedColors.char=c.color||COLORS[0];
+    renderColorGrid('char-color-grid','char');
+    const prev=document.getElementById('char-avatar-preview');
+    if(c.pic){prev.innerHTML=`<img src="${c.pic}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`;}
+    else{prev.style.background=c.color;prev.innerHTML=`<span>${c.emoji||'?'}</span>`;}
+  } else {
+    document.getElementById('char-modal-title').textContent='Create a Character';
+    document.getElementById('char-edit-id').value='';
+    document.getElementById('char-delete-btn').style.display='none';
+    ['char-name','char-handle','char-bio','char-personality','char-emoji','char-mood','char-pic'].forEach(id=>document.getElementById(id).value='');
+    document.getElementById('char-verified').checked=false;
+    document.getElementById('char-spice').value='tension';
+    document.getElementById('char-flirt-response').value='flustered and denying';
+    const prev=document.getElementById('char-avatar-preview');
+    prev.style.background='#b06bfc';prev.innerHTML='<span>?</span>';
+  }
+  document.getElementById('char-modal').style.display='flex';
+}
+
+function switchCharTab(tab,el){
+  ['basic','personality','content','appearance'].forEach(t=>{
+    const e=document.getElementById('char-tab-'+t);if(e)e.style.display=t===tab?'block':'none';
+  });
+  document.querySelectorAll('#char-modal .tab').forEach(t=>t.classList.remove('active'));
+  if(el)el.classList.add('active');
+}
+
+function renderColorGrid(cid,key){
+  const el=document.getElementById(cid);if(!el)return;
+  el.innerHTML='';
+  COLORS.forEach(c=>{
+    const d=document.createElement('div');
+    d.className='color-swatch'+(S.selectedColors[key]===c?' selected':'');
+    d.style.background=c;
+    d.onclick=()=>{S.selectedColors[key]=c;renderColorGrid(cid,key);
+      if(key==='char'){previewAvatar('char-pic','char-avatar-preview',document.getElementById('char-emoji').value||'?',c);}
+      if(key==='me'){previewAvatar('me-pic','me-avatar-preview',document.getElementById('me-emoji').value||'A',c);}
+    };
+    el.appendChild(d);
+  });
+}
+
+function populateWorldSelect(){
+  const sel=document.getElementById('char-world');
+  sel.innerHTML=S.worlds.length?S.worlds.map(w=>`<option value="${w.id}">${w.name}</option>`).join(''):'<option value="">Create a world first</option>';
+}
+
+function saveWorld(){
+  const name=document.getElementById('world-name').value.trim();
+  const desc=document.getElementById('world-desc').value.trim();
+  if(!name)return;
+  const npcTypes=document.getElementById('world-npc-types').value.split(',').map(s=>s.trim()).filter(Boolean);
+  const editId=document.getElementById('world-edit-id').value;
+  if(editId){const w=S.worlds.find(x=>x.id==editId);if(w){w.name=name;w.desc=desc;w.color=S.selectedColors.world;w.npcTypes=npcTypes;}}
+  else{S.worlds.push({id:Date.now(),name,desc,color:S.selectedColors.world,npcTypes});}
+  save();hideModal('world-modal');renderWorlds();renderCharListPanel();renderFeed();
+}
+
+function deleteWorld(){
+  const editId=document.getElementById('world-edit-id').value;if(!editId)return;
+  S.worlds=S.worlds.filter(w=>w.id!=editId);S.characters=S.characters.filter(c=>c.worldId!=editId);
+  save();hideModal('world-modal');renderWorlds();renderCharListPanel();renderFeed();
+}
+
+function editWorld(wid,event){
+  event.stopPropagation();const w=S.worlds.find(x=>x.id===wid);if(!w)return;
+  document.getElementById('world-edit-id').value=wid;
+  document.getElementById('world-modal-title').textContent='Edit World';
+  document.getElementById('world-delete-btn').style.display='block';
+  document.getElementById('world-name').value=w.name;
+  document.getElementById('world-desc').value=w.desc||'';
+  document.getElementById('world-npc-types').value=(w.npcTypes||[]).join(', ');
+  S.selectedColors.world=w.color||COLORS[0];renderColorGrid('world-color-grid','world');
+  document.getElementById('world-modal').style.display='flex';
+}
+
+function saveCharacter(){
+  const name=document.getElementById('char-name').value.trim();
+  const personality=document.getElementById('char-personality').value.trim();
+  if(!name||!personality){alert('Name and personality are required!');return;}
+  const worldId=parseInt(document.getElementById('char-world').value)||null;
+  const editId=S.editingCharId;
+  const mood=document.getElementById('char-mood').value.trim();
+  const charData={
+    name,handle:document.getElementById('char-handle').value.trim()||'@'+name.replace(/\s/g,''),
+    bio:document.getElementById('char-bio').value.trim(),personality,
+    postingStyle:document.getElementById('char-posting-style').value,
+    mood,worldId,relationship:document.getElementById('char-relationship').value,
+    color:S.selectedColors.char,
+    emoji:document.getElementById('char-emoji').value.trim()||name.slice(0,2),
+    pic:document.getElementById('char-pic').value.trim(),
+    verified:document.getElementById('char-verified').checked,
+    spice:document.getElementById('char-spice').value,
+    flirtResponse:document.getElementById('char-flirt-response').value
+  };
+  if(editId){const idx=S.characters.findIndex(c=>c.id===editId);if(idx>-1){S.characters[idx]={...S.characters[idx],...charData};}}
+  else{
+    const c={id:Date.now(),...charData};S.characters.push(c);
+    if(!S.dms[c.id])S.dms[c.id]=[];
+    S.charMoods[c.id]=mood||'present';S.charRelationship[c.id]=50;
+    setTimeout(()=>maybeCharPost(c),1200);
+  }
+  save();hideModal('char-modal');renderCharListPanel();renderFeed();
+}
+
+function deleteCharacter(){
+  if(!S.editingCharId)return;
+  S.characters=S.characters.filter(c=>c.id!==S.editingCharId);delete S.dms[S.editingCharId];
+  save();hideModal('char-modal');renderCharListPanel();renderFeed();
+}
+
+function saveProfile(){
+  S.me.name=document.getElementById('me-name').value.trim()||'Asher';
+  S.me.handle=document.getElementById('me-handle').value.trim()||'@asher1352';
+  S.me.bio=document.getElementById('me-bio').value.trim();
+  S.me.color=S.selectedColors.me;
+  S.me.emoji=document.getElementById('me-emoji').value.trim()||'A';
+  S.me.pic=document.getElementById('me-pic').value.trim();
+  S.nsfw=document.getElementById('nsfw-toggle').checked;
+  save();hideModal('settings-modal');updateComposeAvatar();renderCharListPanel();renderFeed();
+  document.getElementById('nsfw-active-banner').style.display=S.nsfw?'block':'none';
+}
+
+function updateComposeAvatar(){
+  const el=document.getElementById('compose-avatar');if(!el)return;
+  if(S.me.pic){el.innerHTML=`<img src="${S.me.pic}" style="width:38px;height:38px;border-radius:50%;object-fit:cover">`;el.style.background='none';}
+  else{el.innerHTML=S.me.emoji||'A';el.style.background=S.me.color;el.style.color='white';}
+}
+
+function renderWorlds(){
+  const el=document.getElementById('worlds-list');el.innerHTML='';
+  const allBtn=document.createElement('div');
+  allBtn.className='world-pill'+(!S.activeWorld?' active':'');
+  allBtn.innerHTML=`<div class="world-dot" style="background:#666"></div><span>All worlds</span>`;
+  allBtn.onclick=()=>{S.activeWorld=null;renderWorlds();renderFeed();document.getElementById('feed-title').textContent='All Worlds';document.getElementById('world-mood-text').textContent='';document.getElementById('compose-world-tag').textContent='# all worlds';};
+  el.appendChild(allBtn);
+  S.worlds.forEach(w=>{
+    const div=document.createElement('div');
+    div.className='world-pill'+(S.activeWorld===w.id?' active':'');
+    div.innerHTML=`<div class="world-dot" style="background:${w.color}"></div><span>${w.name}</span><span style="margin-left:auto;font-size:11px;color:var(--text3);cursor:pointer" onclick="editWorld(${w.id},event)">✎</span>`;
+    div.onclick=(e)=>{if(e.target.textContent==='✎')return;S.activeWorld=w.id;renderWorlds();renderFeed();document.getElementById('feed-title').textContent=w.name;document.getElementById('compose-world-tag').textContent='# '+w.name;};
+    el.appendChild(div);
+  });
+}
+
+function renderCharListPanel(){
+  const el=document.getElementById('char-list-panel');if(!el)return;
+  const chars=S.activeWorld?S.characters.filter(c=>c.worldId===S.activeWorld):S.characters;
+  if(!chars.length){el.innerHTML='<div style="font-size:12px;color:var(--text3);padding:6px">No characters yet</div>';return;}
+  el.innerHTML=chars.map(c=>{
+    const rel=S.charRelationship[c.id]||50;
+    const mood=S.charMoods[c.id]||c.mood||'neutral';
+    const moodColor=mood.includes('irritat')||mood.includes('anger')?MOOD_COLORS.negative:mood.includes('delight')||mood.includes('excit')?MOOD_COLORS.excited:mood.includes('suspic')?MOOD_COLORS.suspicious:mood.includes('warm')||mood.includes('fond')?MOOD_COLORS.positive:MOOD_COLORS.neutral;
+    const spiceLabel=S.nsfw&&c.spice?`<span style="font-size:10px;color:var(--pink);margin-left:4px">${SPICE_LABELS[c.spice]||''}</span>`:'';
+    const avHtml=c.pic?`<img src="${c.pic}" style="width:34px;height:34px;border-radius:50%;object-fit:cover">`:`<span>${c.emoji||c.name.slice(0,2)}</span>`;
+    return`<div class="char-row">
+      <div class="char-mini-av" style="background:${c.pic?'transparent':c.color};${c.pic?'':'color:white'}" onclick="openCharModal(${c.id})">${avHtml}<div class="mood-dot" style="background:${moodColor}"></div></div>
+      <div class="char-mini-info" onclick="openCharModal(${c.id})">
+        <div class="char-mini-name">${c.name}${c.verified?' ✓':''}${spiceLabel}</div>
+        <div class="char-mini-mood">${mood}</div>
+        <div class="rel-bar"><div class="rel-fill" style="width:${rel}%;background:${c.color}"></div></div>
+      </div>
+      <button class="dm-quick-btn" onclick="openDM(${c.id},event)">DM</button>
+    </div>`;
+  }).join('');
+}
+
+function renderFeed(){
+  const el=document.getElementById('feed-posts');if(!el)return;
+  let posts=S.activeWorld?S.posts.filter(p=>p.worldId===S.activeWorld||!p.worldId):S.posts;
+  if(!posts.length){el.innerHTML=`<div class="empty-state"><div class="empty-icon">✦</div><div class="empty-text">Your world is waiting to be written...<br><br>Create a world and some characters to begin.</div></div>`;return;}
+  const pinned=posts.filter(p=>S.pinnedPosts.includes(p.id));
+  const rest=posts.filter(p=>!S.pinnedPosts.includes(p.id)).slice().reverse();
+  el.innerHTML=[...pinned.map(p=>renderPost(p,true)),...rest.map(p=>renderPost(p,false))].join('');
+  renderTrending();
+}
+
+function renderPost(p,pinned=false){
+  const isMe=p.authorId==='me';
+  const isEvent=p.type==='event';
+  if(isEvent)return`<div class="event-post"><div class="event-title">⚡ World Event</div><div class="event-body">${p.text}</div></div>`;
+  const char=isMe?null:S.characters.find(c=>c.id===p.authorId);
+  const isNPC=p.isNPC;
+  const name=isMe?S.me.name:isNPC?p.npcName:(char?char.name:'Unknown');
+  const handle=isMe?S.me.handle:isNPC?p.npcHandle:(char?char.handle:'@unknown');
+  const color=isMe?S.me.color:isNPC?'#5a5670':(char?char.color:'#888');
+  const emoji=isMe?S.me.emoji:isNPC?'◈':(char?char.emoji:'?');
+  const pic=isMe?S.me.pic:(char?char.pic:'');
+  const verified=!isMe&&!isNPC&&char&&char.verified;
+  const liked=p.likedByMe;const reposted=p.reposted;
+  const isPinned=S.pinnedPosts.includes(p.id);
+  const isSpicy=p.spicy&&S.nsfw;
+  const avContent=pic?`<img src="${pic}" style="width:40px;height:40px;border-radius:50%;object-fit:cover">`:`<span style="font-size:14px;font-weight:500">${emoji}</span>`;
+  return`<div class="post" id="post-${p.id}">
+    <div class="p-avatar" style="background:${pic?'transparent':color};${pic?'':'color:white'}">${avContent}</div>
+    <div class="p-right">
+      <div class="p-header">
+        ${isPinned?'<span class="pinned-tag">📌</span>':''}
+        <span class="p-name">${name}</span>
+        ${verified?'<span class="verified">✓</span>':''}
+        <span class="p-handle">${handle}</span>
+        ${!isMe&&!isNPC?'<span class="ai-badge">AI</span>':''}
+        ${isNPC?'<span class="npc-badge">npc</span>':''}
+        ${p.viral?'<span class="viral-tag">🔥 viral</span>':''}
+        ${isSpicy?'<span class="spicy-tag">🌶</span>':''}
+        <span class="p-time">${p.time||'now'}</span>
+      </div>
+      ${p.voiceNote?`<div class="voice-note">🎙 [voice note] "${p.voiceNote}"</div>`:''}
+      <div class="p-body">${formatMentions(p.text)}</div>
+      ${p.mood?`<div class="mood-indicator">${name} is feeling: ${p.mood}</div>`:''}
+      <div class="p-actions">
+        <button class="p-action ${liked?'liked':''}" onclick="likePost('${p.id}')">♥ ${p.likes||0}</button>
+        <button class="p-action ${reposted?'reposted':''}" onclick="repostPost('${p.id}')">⟳ ${p.reposts||0}</button>
+        <button class="p-action" onclick="replyToPost('${p.id}')">↩ reply</button>
+        ${!isMe?`<button class="p-action" onclick="openDM(${isNPC?-1:p.authorId},event)">✉</button>`:''}
+        <button class="p-action" onclick="pinPost('${p.id}')">${isPinned?'📌':'◌'}</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function formatMentions(text){if(!text)return'';return text.replace(/@[\w\d_]+/g,m=>`<span class="p-mention">${m}</span>`);}
+function likePost(id){const p=S.posts.find(x=>x.id===id);if(!p)return;if(p.likedByMe){p.likes--;p.likedByMe=false;}else{p.likes++;p.likedByMe=true;updateRelationship(p.authorId,2);}save();renderFeed();}
+function repostPost(id){const p=S.posts.find(x=>x.id===id);if(!p)return;if(p.reposted){p.reposts--;p.reposted=false;}else{p.reposts=(p.reposts||0)+1;p.reposted=true;if(p.reposts>5)p.viral=true;}save();renderFeed();}
+function pinPost(id){if(S.pinnedPosts.includes(id))S.pinnedPosts=S.pinnedPosts.filter(x=>x!==id);else S.pinnedPosts.push(id);save();renderFeed();}
+function replyToPost(id){const p=S.posts.find(x=>x.id===id);if(!p)return;const char=S.characters.find(c=>c.id===p.authorId);if(char)document.getElementById('compose-text').value=`${char.handle} `;document.getElementById('compose-text').focus();showView('feed');}
+function updateRelationship(charId,delta){if(!charId||charId==='me')return;S.charRelationship[charId]=(S.charRelationship[charId]||50)+delta;S.charRelationship[charId]=Math.min(100,Math.max(0,S.charRelationship[charId]));}
+
+function submitPost(){
+  const text=document.getElementById('compose-text').value.trim();if(!text)return;
+  const worldId=S.activeWorld||(S.worlds[0]?S.worlds[0].id:null);
+  const isSpicy=S.nsfw&&detectSpicyContent(text);
+  const post={id:'p'+Date.now(),authorId:'me',text,time:'now',likes:0,reposts:0,likedByMe:false,reposted:false,worldId,spicy:isSpicy};
+  S.posts.push(post);document.getElementById('compose-text').value='';
+  save();renderFeed();addTrend(text);
+  const mentioned=S.characters.filter(c=>text.includes(c.handle)||text.includes(c.name));
+  mentioned.forEach(c=>setTimeout(()=>generateCharPost(c,text,true,isSpicy),1800+Math.random()*2000));
+  if(!mentioned.length&&S.characters.length){const r=S.characters[Math.floor(Math.random()*S.characters.length)];if(Math.random()>0.3)setTimeout(()=>generateCharPost(r,text,false,isSpicy),3000+Math.random()*4000);}
+  if(S.characters.length)setTimeout(()=>generateNPCPosts(text,worldId),4000+Math.random()*3000);
+  if(Math.random()>0.7)setTimeout(()=>triggerWorldEvent(worldId),15000+Math.random()*20000);
+}
+
+async function generateCharPost(char,context,isReply,isSpicy=false){
+  const world=S.worlds.find(w=>w.id===char.worldId);
+  const worldLore=world?`World: "${world.name}". Lore: ${world.desc}`:'';
+  const rel=S.charRelationship[char.id]||50;
+  const mood=S.charMoods[char.id]||char.mood||'neutral';
+  const spiceContext=getSpiceContext(char);
+  const spicyInstruction=isSpicy&&S.nsfw?`The post has spicy/charged energy. Match and escalate according to your spice level and relationship level (${rel}/100). `:'';
+  const prompt=isReply
+    ?`You are ${char.name} (${char.handle}). ${worldLore}. Personality: ${char.personality}. Posting style: ${char.postingStyle||'natural'}. Current mood: ${mood}. Relationship with ${S.me.name}: ${char.relationship} (intensity ${rel}/100). ${spiceContext} ${spicyInstruction}${S.me.name} just posted: "${context}". Write a short reply tweet (1-2 sentences, under 200 chars). Stay in character. You may mention ${S.me.handle}. No hashtags. Just the tweet text.`
+    :`You are ${char.name} (${char.handle}). ${worldLore}. Personality: ${char.personality}. Posting style: ${char.postingStyle||'natural'}. Current mood: ${mood}. ${spiceContext} Write a short in-character tweet (1-2 sentences, under 200 chars). Be specific. No hashtags. Just the tweet text.`;
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,messages:[{role:'user',content:prompt}]})});
+    const data=await res.json();const text=data.content?.[0]?.text?.trim();
+    if(text){
+      const newMood=await updateCharMood(char,context,text);
+      const postSpicy=S.nsfw&&(isSpicy||detectSpicyContent(text));
+      const post={id:'p'+Date.now(),authorId:char.id,text:text.replace(/^["']|["']$/g,''),time:'just now',likes:Math.floor(Math.random()*40)+1,reposts:0,likedByMe:false,reposted:false,worldId:char.worldId,mood:newMood,spicy:postSpicy};
+      S.posts.push(post);addNotification(`${char.name} ${isReply?'replied':'posted'}: "${text.slice(0,60)}"`);
+      save();renderFeed();renderCharListPanel();
+    }
+  }catch(e){console.error(e);}
+}
+
+async function updateCharMood(char,context,response){
+  const prompt=`Based on: "${context}" and ${char.name}'s response: "${response}", what is ${char.name}'s mood in 3-5 words? Just the phrase.`;
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,messages:[{role:'user',content:prompt}]})});
+    const data=await res.json();const mood=data.content?.[0]?.text?.trim().replace(/^["']|["']$/g,'');
+    if(mood)S.charMoods[char.id]=mood;return mood;
+  }catch(e){return S.charMoods[char.id]||char.mood;}
+}
+
+async function generateNPCPosts(trigger,worldId){
+  const world=S.worlds.find(w=>w.id===worldId);if(!world)return;
+  const npcTypes=world.npcTypes||['student','background character'];
+  const mainChars=S.characters.filter(c=>c.worldId===worldId);
+  const charMentions=mainChars.length?mainChars.map(c=>`${c.name} (${c.handle})`).join(', '):'';
+  const count=1+Math.floor(Math.random()*2);
+  for(let i=0;i<count;i++){
+    const npcType=npcTypes[Math.floor(Math.random()*npcTypes.length)];
+    const prompt=`You are a background ${npcType} in "${world.name}". ${world.desc}. ${charMentions?`Main characters: ${charMentions}.`:''} Someone posted: "${trigger}". Write a short reactive tweet (1-2 sentences). You can mention main character handles. Be gossipy and world-appropriate. Keep it suggestive at most. Generate a realistic username. Format EXACTLY as: USERNAME: tweet text`;
+    try{
+      const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,messages:[{role:'user',content:prompt}]})});
+      const data=await res.json();const raw=data.content?.[0]?.text?.trim();
+      if(raw&&raw.includes(':')){
+        const[handlePart,...rest]=raw.split(':');
+        const npcHandle='@'+handlePart.trim().replace(/\s/g,'_').replace(/[^a-zA-Z0-9_]/g,'').slice(0,20);
+        const npcText=rest.join(':').trim().replace(/^["']|["']$/g,'');
+        const npcName=handlePart.trim().replace(/_/g,' ');
+        if(npcText){const post={id:'p'+Date.now(),authorId:'npc_'+Date.now(),isNPC:true,npcName,npcHandle,text:npcText,time:'just now',likes:Math.floor(Math.random()*20)+1,reposts:0,likedByMe:false,reposted:false,worldId,type:'npc'};S.posts.push(post);save();renderFeed();}
+      }
+      await new Promise(r=>setTimeout(r,1500));
+    }catch(e){}
+  }
+}
+
+async function triggerWorldEvent(worldId){
+  const world=S.worlds.find(w=>w.id===worldId);if(!world)return;
+  const chars=S.characters.filter(c=>c.worldId===worldId);
+  const prompt=`Generate a short dramatic world event for "${world.name}". ${world.desc}. ${chars.length?`Characters: ${chars.map(c=>c.name).join(', ')}.`:''} Write 1-2 sentences. Just the event text.`;
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,messages:[{role:'user',content:prompt}]})});
+    const data=await res.json();const text=data.content?.[0]?.text?.trim();
+    if(text){
+      const post={id:'p'+Date.now(),type:'event',text,time:'just now',worldId,likes:0,reposts:0};S.posts.push(post);
+      document.getElementById('event-panel').style.display='block';document.getElementById('event-content').textContent=text;
+      addNotification(`⚡ World event: ${text.slice(0,60)}`);save();renderFeed();
+      chars.forEach(c=>setTimeout(()=>generateCharPost(c,`World event: ${text}`,false),2000+Math.random()*3000));
+    }
+  }catch(e){}
+}
+
+async function maybeCharPost(char){
+  const world=S.worlds.find(w=>w.id===char.worldId);
+  const prompt=`You are ${char.name} (${char.handle}), just joined the platform for "${world?.name||'this world'}". ${world?.desc||''}. Personality: ${char.personality}. Mood: ${char.mood||'present'}. Write your first tweet (1-2 sentences, under 200 chars). No hashtags. Just the tweet text.`;
+  const placeholder={id:'p'+Date.now(),authorId:char.id,text:'...',time:'just now',likes:0,reposts:0,likedByMe:false,reposted:false,worldId:char.worldId,loading:true};
+  S.posts.push(placeholder);renderFeed();
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,messages:[{role:'user',content:prompt}]})});
+    const data=await res.json();const text=data.content?.[0]?.text?.trim();
+    const p=S.posts.find(x=>x.id===placeholder.id);
+    if(p&&text){p.text=text.replace(/^["']|["']$/g,'');p.loading=false;p.likes=Math.floor(Math.random()*25)+1;}
+    save();renderFeed();setTimeout(()=>maybeCharInitiateDM(char),8000+Math.random()*10000);
+  }catch(e){const p=S.posts.find(x=>x.id===placeholder.id);if(p)S.posts.splice(S.posts.indexOf(p),1);renderFeed();}
+}
+
+async function maybeCharInitiateDM(char){
+  if(!S.dms[char.id]||S.dms[char.id].length>0)return;
+  const world=S.worlds.find(w=>w.id===char.worldId);
+  const rel=S.charRelationship[char.id]||50;
+  const spiceContext=getSpiceContext(char);
+  const prompt=`You are ${char.name} in "${world?.name||'this world'}". Personality: ${char.personality}. Relationship with ${S.me.name}: ${char.relationship}. Warmth: ${rel}/100. ${spiceContext} Send a short unprompted DM to ${S.me.name}. Stay in character. 1-2 sentences. Just the message.`;
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,messages:[{role:'user',content:prompt}]})});
+    const data=await res.json();const text=data.content?.[0]?.text?.trim();
+    if(text){addDMMsg(char.id,text.replace(/^["']|["']$/g,''),'them');document.getElementById('dm-notif-badge').style.display='inline-block';addNotification(`${char.name} sent you a DM`);}
+  }catch(e){}
+}
+
+function addTrend(text){
+  const words=text.split(' ').filter(w=>w.length>4&&!w.startsWith('@'));
+  words.forEach(w=>{const existing=S.trending.find(t=>t.word===w);if(existing)existing.count++;else S.trending.push({word:w,count:1});});
+  S.trending.sort((a,b)=>b.count-a.count);S.trending=S.trending.slice(0,10);renderTrending();
+}
+
+function renderTrending(){
+  const bar=document.getElementById('trending-bar');const panel=document.getElementById('trending-panel');
+  if(!S.trending.length){if(bar)bar.innerHTML='';if(panel)panel.innerHTML='<div style="font-size:12px;color:var(--text3)">Post something to start trends</div>';return;}
+  if(bar)bar.innerHTML=S.trending.slice(0,6).map(t=>`<div class="trend-pill ${t.count>2?'hot':''}" onclick="useTrend('${t.word}')">${t.word}</div>`).join('');
+  if(panel)panel.innerHTML=S.trending.slice(0,5).map((t,i)=>`<div class="trend-item" onclick="useTrend('${t.word}')"><span class="trend-rank">${i+1}</span><span class="trend-name">${t.word}</span><span class="trend-count">${t.count} posts</span></div>`).join('');
+}
+
+function useTrend(word){document.getElementById('compose-text').value=word+' ';document.getElementById('compose-text').focus();showView('feed');}
+
+function addNotification(text){
+  S.notifications.unshift({text,time:new Date().toLocaleTimeString(),id:Date.now()});S.notifications=S.notifications.slice(0,50);
+  const badge=document.getElementById('notif-badge');if(badge){badge.style.display='inline-block';badge.textContent=S.notifications.filter(n=>!n.read).length||'';}
+  save();
+}
+
+function renderNotifs(){
+  const el=document.getElementById('notifs-list');if(!el)return;
+  S.notifications.forEach(n=>n.read=true);document.getElementById('notif-badge').style.display='none';
+  if(!S.notifications.length){el.innerHTML='<div class="empty-state"><div class="empty-icon">🔔</div><div class="empty-text">No notifications yet</div></div>';return;}
+  el.innerHTML=S.notifications.map(n=>`<div style="padding:12px 20px;border-bottom:0.5px solid var(--border);font-size:13.5px;color:var(--text2)">${n.text}<div style="font-size:11px;color:var(--text3);margin-top:3px">${n.time}</div></div>`).join('');
+}
+
+function openDM(charId,event){
+  if(event)event.stopPropagation();if(charId===-1)return;
+  const char=S.characters.find(c=>c.id===charId);if(!char)return;
+  S.activeDMChar=charId;if(!S.dms[charId])S.dms[charId]=[];
+  const panel=document.getElementById('dm-panel');
+  panel.style.display='flex';panel.style.flexDirection='column';panel.classList.remove('collapsed');S.dmCollapsed=false;
+  document.getElementById('dm-char-name').textContent=char.name+(char.verified?' ✓':'');
+  document.getElementById('dm-char-mood').textContent=S.charMoods[charId]||char.mood||'';
+  const av=document.getElementById('dm-avatar');
+  if(char.pic){av.innerHTML=`<img src="${char.pic}" style="width:30px;height:30px;border-radius:50%;object-fit:cover">`;av.style.background='transparent';}
+  else{av.innerHTML=char.emoji||char.name.slice(0,2);av.style.background=char.color;av.style.color='white';}
+  document.getElementById('dm-notif-badge').style.display='none';
+  renderDMMessages();updateRelationship(charId,3);
+  if(!S.dms[charId].length)setTimeout(()=>charInitiateDM(char),600);
+}
+
+function closeDM(event){if(event)event.stopPropagation();document.getElementById('dm-panel').style.display='none';}
+function toggleDMCollapse(){const p=document.getElementById('dm-panel');S.dmCollapsed=!S.dmCollapsed;p.classList.toggle('collapsed',S.dmCollapsed);}
+
+async function charInitiateDM(char){
+  const world=S.worlds.find(w=>w.id===char.worldId);
+  const rel=S.charRelationship[char.id]||50;const spiceContext=getSpiceContext(char);
+  const prompt=`You are ${char.name} in "${world?.name||'this world'}". ${world?.desc||''}. Personality: ${char.personality}. Relationship with ${S.me.name}: ${char.relationship}. Warmth: ${rel}/100. ${spiceContext} Send an opening DM to ${S.me.name}. Stay in character. 1-2 sentences. Just the message.`;
+  addDMMsg(char.id,'...','them',true);
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,messages:[{role:'user',content:prompt}]})});
+    const data=await res.json();const text=data.content?.[0]?.text?.trim();
+    const msgs=S.dms[char.id];const last=msgs[msgs.length-1];if(last&&last.loading)msgs.pop();
+    if(text)addDMMsg(char.id,text.replace(/^["']|["']$/g,''),'them');
+  }catch(e){const msgs=S.dms[char.id];if(msgs.length&&msgs[msgs.length-1].loading)msgs.pop();renderDMMessages();}
+}
+
+function addDMMsg(charId,text,from,loading=false){
+  if(!S.dms[charId])S.dms[charId]=[];
+  S.dms[charId].push({text,from,loading,time:Date.now()});save();
+  if(S.activeDMChar===charId)renderDMMessages();
+}
+
+function renderDMMessages(){
+  const el=document.getElementById('dm-messages');if(!el)return;
+  const msgs=S.dms[S.activeDMChar]||[];const char=S.characters.find(c=>c.id===S.activeDMChar);
+  el.innerHTML=msgs.map((m,i)=>{
+    const isLast=i===msgs.length-1;
+    const readReceipt=isLast&&m.from==='me'&&!m.loading?`<div class="dm-read">${char?char.name+' has read this':'read'}</div>`:'';
+    return`<div class="dm-msg ${m.from}${m.loading?' loading':''}">${m.text}</div>${readReceipt}`;
+  }).join('');
+  el.scrollTop=el.scrollHeight;
+}
+
+async function sendDM(){
+  const input=document.getElementById('dm-input');const text=input.value.trim();if(!text||!S.activeDMChar)return;
+  const char=S.characters.find(c=>c.id===S.activeDMChar);if(!char)return;
+  addDMMsg(char.id,text,'me');input.value='';updateRelationship(char.id,2);
+  const world=S.worlds.find(w=>w.id===char.worldId);
+  const history=(S.dms[char.id]||[]).filter(m=>!m.loading).slice(-10);
+  const historyText=history.map(m=>`${m.from==='me'?S.me.name:char.name}: ${m.text}`).join('\n');
+  const rel=S.charRelationship[char.id]||50;const spiceContext=getSpiceContext(char);
+  const isSpicyMsg=S.nsfw&&detectSpicyContent(text);
+  const spicyInstruction=isSpicyMsg?`The message has explicit/charged energy. Match it according to your spice level (${char.spice||'tension'}) and relationship warmth (${rel}/100). `:'';
+  const useVoiceNote=Math.random()>0.85;
+  const prompt=`You are ${char.name} in a private DM. World: "${world?.name||''}". ${world?.desc||''}. Personality: ${char.personality}. Relationship with ${S.me.name}: ${char.relationship}. Warmth: ${rel}/100. ${spiceContext} ${spicyInstruction}Conversation:\n${historyText}\n${S.me.name}: "${text}"\n${useVoiceNote?'Optionally start with [voice note] for intimacy. ':''}Reply as ${char.name}, in character, 1-3 sentences. Just the reply.`;
+  addDMMsg(char.id,'...','them',true);
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,messages:[{role:'user',content:prompt}]})});
+    const data=await res.json();const reply=data.content?.[0]?.text?.trim();
+    const msgs=S.dms[char.id];const last=msgs[msgs.length-1];if(last&&last.loading)msgs.pop();
+    if(reply){
+      addDMMsg(char.id,reply.replace(/^["']|["']$/g,''),'them');
+      const newMood=await updateCharMood(char,text,reply);
+      document.getElementById('dm-char-mood').textContent=newMood||'';renderCharListPanel();
+    }
+  }catch(e){const msgs=S.dms[char.id];if(msgs.length&&msgs[msgs.length-1].loading)msgs.pop();renderDMMessages();}
+}
+
+function renderProfile(){
+  const el=document.getElementById('profile-content');if(!el)return;
+  const myPosts=S.posts.filter(p=>p.authorId==='me');
+  const bigAv=S.me.pic?`<img src="${S.me.pic}" style="width:72px;height:72px;border-radius:50%;object-fit:cover">`:`<span style="font-size:26px;font-weight:500">${S.me.emoji||'A'}</span>`;
+  el.innerHTML=`
+    <div style="padding:18px 20px;border-bottom:0.5px solid var(--border)">
+      <div style="height:90px;border-radius:12px;margin-bottom:-28px;background:linear-gradient(135deg,${S.me.color}66,${S.me.color}22)"></div>
+      <div class="profile-big-av" style="background:${S.me.pic?'transparent':S.me.color};${S.me.pic?'':'color:white'}">${bigAv}</div>
+      <div style="font-family:'Playfair Display',serif;font-size:20px">${S.me.name}</div>
+      <div style="color:var(--text3);font-size:13px;margin-bottom:6px">${S.me.handle}</div>
+      ${S.me.bio?`<div style="font-size:14px;color:var(--text2);line-height:1.5;margin-bottom:10px">${S.me.bio}</div>`:''}
+      <div style="display:flex;gap:18px;font-size:13px;color:var(--text2)">
+        <span><strong style="color:var(--text)">${myPosts.length}</strong> posts</span>
+        <span><strong style="color:var(--text)">${S.characters.length}</strong> characters</span>
+        <span><strong style="color:var(--text)">${S.worlds.length}</strong> worlds</span>
+        ${S.nsfw?'<span style="color:var(--pink);font-size:12px">🔞 18+ active</span>':''}
+      </div>
+    </div>
+    ${S.worlds.filter(w=>w.desc).map(w=>`<div class="lore-box"><div class="lore-title">📖 ${w.name} — world lore</div><div class="lore-text">${w.desc}</div></div>`).join('')}
+    ${myPosts.length?myPosts.slice().reverse().map(p=>renderPost(p)).join(''):'<div class="empty-state"><div class="empty-icon">✦</div><div class="empty-text">No posts yet</div></div>'}
+  `;
+}
+
+function renderDMList(){
+  const el=document.getElementById('dm-list');if(!el)return;
+  if(!S.characters.length){el.innerHTML='<div class="empty-state"><div class="empty-icon">✉</div><div class="empty-text">No characters yet</div></div>';return;}
+  el.innerHTML=S.characters.map(c=>{
+    const msgs=(S.dms[c.id]||[]).filter(m=>!m.loading);const last=msgs.slice(-1)[0];
+    const mood=S.charMoods[c.id]||c.mood||'';const rel=S.charRelationship[c.id]||50;
+    const spiceLabel=S.nsfw&&c.spice?`<span style="font-size:10px;color:var(--pink);margin-left:4px">${SPICE_LABELS[c.spice]}</span>`:'';
+    const avContent=c.pic?`<img src="${c.pic}" style="width:44px;height:44px;border-radius:50%;object-fit:cover">`:`<span style="font-size:17px">${c.emoji||c.name.slice(0,2)}</span>`;
+    return`<div class="char-row" onclick="openDM(${c.id},event)" style="padding:12px 8px">
+      <div style="width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:${c.pic?'transparent':c.color};${c.pic?'':'color:white'};flex-shrink:0;overflow:hidden">${avContent}</div>
+      <div class="char-mini-info">
+        <div style="font-size:14px;font-weight:500">${c.name}${c.verified?' ✓':''}${spiceLabel}</div>
+        <div style="font-size:12px;color:var(--text3);font-style:italic">${mood}</div>
+        <div style="font-size:12px;color:var(--text2)">${last?last.text.slice(0,45)+'...':'Start a conversation'}</div>
+        <div class="rel-bar" style="margin-top:4px"><div class="rel-fill" style="width:${rel}%;background:${c.color}"></div></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function init(){
+  load();updateComposeAvatar();renderWorlds();renderCharListPanel();renderFeed();renderTrending();
+  document.getElementById('nsfw-active-banner').style.display=S.nsfw?'block':'none';
+}
+init();
+</script>
+</body>
+</html>
